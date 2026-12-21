@@ -49,13 +49,16 @@ exception: no Signature quotes it, so it is replaced in place.
 `index.html` is written to the capability floor of Outlook on Windows: nested presentation tables, inline
 styles, PNG icons and a meaningful `alt` on every image
 ([ADR 0004](./docs/adr/0004-email-clients-dictate-the-markup.md)). Read that ADR before editing the markup.
-Judge a change in a **mail client**, never in a browser: Chrome renders markup that Outlook mangles.
+Judge a change that affects rendering in a **Mail Client**, never in a browser: Chrome renders markup that Outlook
+mangles. Sending the test email is the maintainer's step, so hand the change over for it rather than report it as
+checked.
 
 ## Conventions
 
 - **Conventional commits**, on the pull request title that a squash merge commits, linted by
-  [`commit-message.yml`](./.github/workflows/commit-message.yml). Do NOT add a Co-Authored-By / Claude trailer to
-  commits or PRs.
+  [`commit-message.yml`](./.github/workflows/commit-message.yml). Commits and pull requests carry the author's name
+  alone: no `Co-Authored-By` or `Claude-Session` trailer, and no "Generated with Claude Code" line in a pull request
+  body, which the squash merge copies into `main`.
 
 ## Maintenance contract
 
