@@ -17,14 +17,8 @@ by GitHub raw that every already-sent email still fetches from.
 **The second product is the one that can be damaged.** Nothing about it fails loudly, and nothing in CI can
 see the inboxes that would break.
 
-## Stack
-
-None. No package manager, no lockfile, no dependencies, no build, no tests, no local dev server
-([ADR 0005](./docs/adr/0005-no-build-step.md)). `index.html` is source and artefact at once; cloning gives a
-complete working copy. The only automation is a handful of GitHub Actions workflows, none of which builds anything.
-
-There is nothing to run. Verification is opening `index.html`, and, for anything that changes rendering,
-sending it to a real mail client.
+There is nothing to install, build or run ([ADR 0005](./docs/adr/0005-no-build-step.md)). A change that does not
+affect rendering is checked by opening `index.html`.
 
 ## The one rule that matters
 
@@ -46,8 +40,7 @@ exception: no Signature quotes it, so it is replaced in place.
 
 ## Writing the markup
 
-`index.html` is written to the capability floor of Outlook on Windows: nested presentation tables, inline
-styles, PNG icons and a meaningful `alt` on every image
+`index.html` is written to the capability floor of Outlook on Windows
 ([ADR 0004](./docs/adr/0004-email-clients-dictate-the-markup.md)). Read that ADR before editing the markup.
 Judge a change that affects rendering in a **Mail Client**, never in a browser: Chrome renders markup that Outlook
 mangles. Sending the test email is the maintainer's step, so hand the change over for it rather than report it as
@@ -84,36 +77,29 @@ decision earns one and where to link it from.
 - **Deleting an unused asset breaks it in Sent Mail, and that is the accepted cost.** `assets/images/png/` holds
   exactly the icons `index.html` references, so a file nothing references is removed, but an email that
   quoted it shows a broken image from then on ([ADR 0002](./docs/adr/0002-published-asset-paths-are-immutable.md)).
-- **Two URL forms are in use and they are not equivalent.** The social icons and the GitHub link's are referenced as
-  `github.com/…/blob/main/…?raw=true`, which reaches the bytes only by redirect; the phone and website icons
-  use the direct `raw.githubusercontent.com/…` form. Both are published, so neither is rewritten
-  ([ADR 0001](./docs/adr/0001-github-raw-serves-the-assets.md)); the form a new reference takes is in
-  [CODING_STANDARDS.md](./CODING_STANDARDS.md).
-- **The Preview is not generated.** `assets/images/output/index.png` is a hand-taken screenshot uploaded by
-  hand. Nothing checks it matches the Signature, and a stale one misrepresents the product on the README
-  with no failing check anywhere.
-- **The avatar is not in this repository.** It is fetched from `avatars.githubusercontent.com`, so it
-  changes whenever the GitHub profile picture changes, with no commit here.
-- **Some hosts are never link-checked.** Reddit, Medium, Unsplash and LinkedIn sit in `.lycheeignore`
-  because they defend against bots and answer CI with `403` or another `4xx`, not because the links are
-  broken. If one of those dies for real, nothing notices, ever.
+- **Two URL forms are in use, both published, so neither is rewritten.** The social icons and the GitHub link's use
+  `github.com/…/blob/main/…?raw=true`, which reaches the bytes only by redirect; the phone and website icons use
+  `raw.githubusercontent.com/…` ([ADR 0001](./docs/adr/0001-github-raw-serves-the-assets.md)). The form a new
+  reference takes is in [CODING_STANDARDS.md](./CODING_STANDARDS.md).
+- **The Preview is a hand-taken screenshot.** Nothing checks that it matches the Signature, and a stale one
+  misrepresents the product on the README with no failing check anywhere.
+- **Some hosts are never link-checked.** Reddit, Medium, Unsplash and LinkedIn are in `.lycheeignore` because they
+  defend against bots and answer CI with `403` or another `4xx`, not because the links are broken. If one of those
+  dies for real, nothing notices.
 - **This repository's own assets are checked only in the direct form.** `.lycheeignore` also names the
   `github.com/fbuireu/email-signature/blob/main/assets/` URLs, because github.com answers a burst of them
-  with `503` and fails a run with nothing broken. The `raw.githubusercontent.com` URLs are still checked;
-  a renamed or deleted file behind a `blob` URL is caught only by review, against
-  [ADR 0002](./docs/adr/0002-published-asset-paths-are-immutable.md).
-- **Dependabot opens no pull requests here.** There is no `.github/dependabot.yml`, and its security updates are
-  off in the repository settings; only its alerts stay on, which Renovate reads to open the security updates.
-  Renovate needs no credential to merge: the `main` ruleset requires no approval, only the checks, so its pull
-  requests merge through the platform.
+  with `503` and fails a run with nothing broken. A renamed or deleted file behind a `blob` URL is caught only by
+  review, against [ADR 0002](./docs/adr/0002-published-asset-paths-are-immutable.md).
+- **Dependabot opens no pull requests here.** Its security updates are off in the repository settings and there is no
+  `.github/dependabot.yml`; only its alerts stay on, which Renovate reads to open the security updates. Renovate
+  needs no credential to merge: the `main` ruleset requires no approval, only the checks.
 - **One dead link anywhere blocks every pull request.** `Link Checker` is a required check and reads the whole tree,
   so Renovate's automerge stalls too until the link is fixed or its host goes into `.lycheeignore`
   ([ARCHITECTURE.md](./ARCHITECTURE.md) §5).
-- **In [`link-checker.yml`](./.github/workflows/link-checker.yml), two paths must agree and nothing checks that they do.** lychee's `output` and the
-  *Create Issue From File* step's `content-filepath` both name `./reports/link-checker-output.md`. Change
-  one without the other and issue creation fails on a missing file. It fails silently, because that step
-  only ever runs when a link is already broken, and never on a pull request. Setting `output` explicitly is load-bearing: lychee's own
-  default is `lychee/out.md`, so dropping the input breaks issue creation.
+- **In [`link-checker.yml`](./.github/workflows/link-checker.yml), two paths must agree and nothing checks that
+  they do.** lychee's `output` and the *Create Issue From File* step's `content-filepath` both name
+  `./reports/link-checker-output.md`, and lychee's own default is `lychee/out.md`. A mismatch fails issue creation
+  silently, because that step runs only when a link is already broken, and never on a pull request.
 
 ## Repository identity is part of the contract
 
