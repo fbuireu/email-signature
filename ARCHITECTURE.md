@@ -194,7 +194,7 @@ config:
 ---
 flowchart TD
     human["the Owner or<br/>a contributor"] --> required
-    renovate["Renovate: 1st and 15th,<br/>vulnerability alerts any time"] --> required
+    renovate["Renovate: Mondays,<br/>vulnerability alerts any time"] --> required
     subgraph required["required checks"]
         lc["Link Checker"]
         lint["Lint the pull request title"]
@@ -265,7 +265,7 @@ dies for real, nothing notices. It also exempts this repository's own assets in 
 once; the assets are still verified through their `raw.githubusercontent.com` URLs.
 
 Renovate is the bot doing the work ([`.github/renovate.json`](./.github/renovate.json): digest pinning, a four-day `minimumReleaseAge`,
-runs on the 1st and 15th, vulnerability alerts at any time). Dependabot opens no pull requests: there is **no
+runs on Mondays, before 6am UTC, vulnerability alerts at any time). Dependabot opens no pull requests: there is **no
 `.github/dependabot.yml`**, and its security updates are off in the repository settings. Only its alerts stay
 on, which Renovate reads to open the security updates.
 
